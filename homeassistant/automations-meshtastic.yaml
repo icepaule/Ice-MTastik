@@ -1,0 +1,139 @@
+# =============================================================================
+# Meshtastic Automations
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Eingehende Mesh-Nachricht als Benachrichtigung
+# -----------------------------------------------------------------------------
+- alias: "Meshtastic - Neue Nachricht"
+  id: meshtastic_message_notify
+  description: "Persistent Notification bei eingehender Meshtastic Nachricht"
+  mode: queued
+  max: 10
+  triggers:
+    - trigger: mqtt
+      topic: "msh/2/json/+/!1c5079a0"
+  conditions:
+    - condition: template
+      value_template: >-
+        {{ trigger.payload_json.type == 'text'
+           and trigger.payload_json.payload.text is defined
+           and trigger.payload_json.sender != '!1c5079a0' }}
+  actions:
+    - variables:
+        channels:
+          0: "LongFast"
+          1: "IceMesh"
+          2: "THW-OMUO"
+        channel_name: "{{ channels.get(trigger.payload_json.channel, 'Kanal ' ~ trigger.payload_json.channel) }}"
+        sender: "{{ trigger.payload_json.sender }}"
+        text: "{{ trigger.payload_json.payload.text }}"
+    - action: persistent_notification.create
+      data:
+        title: "Mesh [{{ channel_name }}] {{ sender }}"
+        message: "{{ text }}"
+        notification_id: "meshtastic_{{ now().timestamp() | int }}"
+
+# -----------------------------------------------------------------------------
+# GW Batterie niedrig Warnung
+# -----------------------------------------------------------------------------
+- alias: "Meshtastic - GW Batterie niedrig"
+  id: meshtastic_battery_low
+  description: "Warnung wenn T-Beam GW Batterie unter 20%"
+  mode: single
+  triggers:
+    - trigger: numeric_state
+      entity_id: sensor.mesh_gw_battery
+      below: 20
+  actions:
+    - action: persistent_notification.create
+      data:
+        title: "Meshtastic GW Batterie niedrig!"
+        message: >-
+          T-Beam Gateway Batterie bei {{ states('sensor.mesh_gw_battery') }}%
+          ({{ states('sensor.mesh_gw_voltage') }}V)
+        notification_id: meshtastic_battery_low
+
+# -----------------------------------------------------------------------------
+# GPS Position als device_tracker updaten
+# -----------------------------------------------------------------------------
+- alias: "Meshtastic - GPS Tracker Update"
+  id: meshtastic_gps_tracker
+  description: "GPS-Position Updates fuer alle Meshtastic Geraete"
+  mode: queued
+  max: 10
+  triggers:
+    - trigger: mqtt
+      topic: "msh/2/json/+/!1c5079a0"
+  conditions:
+    - condition: template
+      value_template: >-
+        {{ trigger.payload_json.type == 'position'
+           and trigger.payload_json.payload.latitude_i is defined
+           and trigger.payload_json.payload.longitude_i is defined }}
+  actions:
+    - variables:
+        lat: "{{ (trigger.payload_json.payload.latitude_i / 10000000) | round(6) }}"
+        lon: "{{ (trigger.payload_json.payload.longitude_i / 10000000) | round(6) }}"
+        sender: "{{ trigger.payload_json.sender }}"
+        names:
+          "!1c5079a0": "meshtastic_gw"
+          "!435a5594": "meshtastic_supreme"
+          "!4ed377c8": "meshtastic_deck"
+        tracker_id: "{{ names.get(sender, 'meshtastic_' ~ sender[1:]) }}"
+        gps_accuracy: "{{ trigger.payload_json.payload.precision_bits | default(0) }}"
+        altitude: "{{ trigger.payload_json.payload.altitude | default(0) }}"
+    - action: device_tracker.see
+      data:
+        dev_id: "{{ tracker_id }}"
+        gps:
+          - "{{ lat }}"
+          - "{{ lon }}"
+        gps_accuracy: "{{ gps_accuracy }}"
+        battery: >-
+          {% if sender == '!1c5079a0' %}{{ states('sensor.mesh_gw_battery') }}
+          {% elif sender == '!435a5594' %}{{ states('sensor.mesh_supreme_battery') }}
+          {% elif sender == '!4ed377c8' %}{{ states('sensor.mesh_deck_battery') }}
+          {% else %}0{% endif %}
+
+# -----------------------------------------------------------------------------
+# Schnellnachrichten-Buttons
+# -----------------------------------------------------------------------------
+- alias: "Meshtastic - Schnellnachricht Ping"
+  id: meshtastic_quick_ping
+  description: "Sendet 'Ping' auf IceMesh"
+  mode: single
+  triggers:
+    - trigger: event
+      event_type: meshtastic_quick_ping
+  actions:
+    - action: mqtt.publish
+      data:
+        topic: "msh/2/json/IceMesh/!1c5079a0"
+        payload: '{"sender":"!1c5079a0","type":"sendtext","payload":"Ping"}'
+
+- alias: "Meshtastic - Schnellnachricht Status OK"
+  id: meshtastic_quick_ok
+  description: "Sendet 'Status OK' auf IceMesh"
+  mode: single
+  triggers:
+    - trigger: event
+      event_type: meshtastic_quick_ok
+  actions:
+    - action: mqtt.publish
+      data:
+        topic: "msh/2/json/IceMesh/!1c5079a0"
+        payload: '{"sender":"!1c5079a0","type":"sendtext","payload":"Status OK - alles gut!"}'
+
+- alias: "Meshtastic - Schnellnachricht Komme heim"
+  id: meshtastic_quick_home
+  description: "Sendet 'Komme heim' auf IceMesh"
+  mode: single
+  triggers:
+    - trigger: event
+      event_type: meshtastic_quick_home
+  actions:
+    - action: mqtt.publish
+      data:
+        topic: "msh/2/json/IceMesh/!1c5079a0"
+        payload: '{"sender":"!1c5079a0","type":"sendtext","payload":"Komme heim!"}'

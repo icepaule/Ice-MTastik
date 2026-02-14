@@ -1,0 +1,147 @@
+# =============================================================================
+# Meshtastic Gateway Konfiguration (Beispiel)
+# =============================================================================
+# Dieses File dokumentiert die Konfiguration des T-Beam SX1276 MQTT Gateways.
+# Es dient als Referenz -- die eigentliche Konfiguration erfolgt ueber die
+# Meshtastic CLI oder App.
+#
+# Geraet: LilyGO T-Beam SX1276
+# Firmware: Meshtastic 2.7.15
+# Rolle: MQTT Gateway (CLIENT_MUTE)
+# Node ID: !1c5079a0 (475036064)
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Geraet
+# -----------------------------------------------------------------------------
+device:
+  owner: "IceMesh GW"
+  owner_short: "GW"
+  role: CLIENT_MUTE           # Empfaengt/sendet, leitet NICHT ueber LoRa weiter
+  serial_enabled: true
+  debug_log_enabled: false
+
+# -----------------------------------------------------------------------------
+# LoRa Radio
+# -----------------------------------------------------------------------------
+lora:
+  region: EU_868              # Europa 868 MHz Band
+  modem_preset: LONG_FAST     # SF11, BW250, CR4/5
+  hop_limit: 3                # Max. 3 Weiterleitungen
+  tx_power: 20                # 20 dBm = 100 mW (max. EU erlaubt)
+  tx_enabled: true
+  use_preset: true
+
+# -----------------------------------------------------------------------------
+# WiFi (nur Gateway)
+# -----------------------------------------------------------------------------
+network:
+  wifi_enabled: true
+  wifi_ssid: "IoT-Netz"      # WiFi SSID (VLAN 12 / IoT)
+  wifi_psk: "<WIFI_PSK>"     # WiFi Passwort -- ERSETZEN!
+
+# -----------------------------------------------------------------------------
+# MQTT (nur Gateway)
+# -----------------------------------------------------------------------------
+mqtt:
+  enabled: true
+  address: "192.168.178.108"  # Mosquitto Broker auf Home Assistant
+  port: 1883                  # Standard MQTT Port
+  username: "meshtastic"      # MQTT Benutzername
+  password: "<MQTT_PASSWORD>" # MQTT Passwort -- ERSETZEN!
+  json_enabled: true          # JSON-Nachrichten publizieren (fuer HA)
+  encryption_enabled: false   # Keine MQTT-Verschluesselung (lokal)
+  tls_enabled: false          # Kein TLS (lokaler Broker)
+  root: "msh/"               # MQTT Root Topic (Standard)
+  config_ok_to_mqtt: true     # Konfiguration ueber MQTT erlauben
+  proxy_to_client_enabled: false
+  map_report_enabled: false   # Keine Positions-Reports an meshtastic.org
+
+# -----------------------------------------------------------------------------
+# Kanaele
+# -----------------------------------------------------------------------------
+channels:
+  # Kanal 0: LongFast (oeffentlich, Standard)
+  - index: 0
+    name: "LongFast"
+    psk: 1                    # Default PSK (Standard Meshtastic Key)
+    uplink_enabled: true      # Nachrichten an MQTT weiterleiten
+    downlink_enabled: true    # MQTT-Nachrichten ins Mesh senden
+
+  # Kanal 1: IceMesh (privat, Familie)
+  - index: 1
+    name: "IceMesh"
+    psk: "<CHANNEL_PSK>"     # 256-bit PSK -- ERSETZEN!
+    uplink_enabled: true
+    downlink_enabled: true
+
+  # Kanal 2: THW-OMUO (THW Ortsverband)
+  - index: 2
+    name: "THW-OMUO"
+    psk: "AQ=="              # 1-Byte PSK fuer max. Kompatibilitaet
+    uplink_enabled: true
+    downlink_enabled: true
+
+# -----------------------------------------------------------------------------
+# Display
+# -----------------------------------------------------------------------------
+display:
+  screen_on_secs: 60          # Display 60s an nach Interaktion
+  auto_screen_carousel_secs: 0 # Kein automatischer Bildwechsel
+  flip_screen: false
+
+# -----------------------------------------------------------------------------
+# GPS / Position
+# -----------------------------------------------------------------------------
+position:
+  gps_enabled: true
+  gps_update_interval: 120    # GPS alle 2 Minuten aktualisieren
+  position_broadcast_secs: 900 # Position alle 15 Min broadcasten
+  position_broadcast_smart_enabled: true # Nur bei Bewegung senden
+
+# -----------------------------------------------------------------------------
+# Telemetrie
+# -----------------------------------------------------------------------------
+telemetry:
+  device_update_interval: 900 # Telemetrie alle 15 Min senden
+  environment_update_interval: 0 # Keine Umweltsensoren
+
+# -----------------------------------------------------------------------------
+# Bluetooth
+# -----------------------------------------------------------------------------
+bluetooth:
+  enabled: false              # BT deaktiviert (WiFi/MQTT genuegt)
+  mode: RANDOM                # Zufaellige MAC (wenn aktiviert)
+
+# =============================================================================
+# CLI-Befehle zum Anwenden dieser Konfiguration
+# =============================================================================
+# meshtastic --port /dev/ttyUSB0 --set-owner "IceMesh GW"
+# meshtastic --port /dev/ttyUSB0 --set-owner-short "GW"
+# meshtastic --port /dev/ttyUSB0 --set device.role CLIENT_MUTE
+# meshtastic --port /dev/ttyUSB0 --set lora.region EU_868
+# meshtastic --port /dev/ttyUSB0 --set lora.modem_preset LONG_FAST
+# meshtastic --port /dev/ttyUSB0 --set lora.hop_limit 3
+# meshtastic --port /dev/ttyUSB0 --set lora.tx_power 20
+# meshtastic --port /dev/ttyUSB0 --set network.wifi_enabled true
+# meshtastic --port /dev/ttyUSB0 --set network.wifi_ssid "IoT-Netz"
+# meshtastic --port /dev/ttyUSB0 --set network.wifi_psk "<WIFI_PSK>"
+# meshtastic --port /dev/ttyUSB0 --set mqtt.enabled true
+# meshtastic --port /dev/ttyUSB0 --set mqtt.address "192.168.178.108"
+# meshtastic --port /dev/ttyUSB0 --set mqtt.username "meshtastic"
+# meshtastic --port /dev/ttyUSB0 --set mqtt.password "<MQTT_PASSWORD>"
+# meshtastic --port /dev/ttyUSB0 --set mqtt.json_enabled true
+# meshtastic --port /dev/ttyUSB0 --set mqtt.encryption_enabled false
+# meshtastic --port /dev/ttyUSB0 --set mqtt.config_ok_to_mqtt true
+# meshtastic --port /dev/ttyUSB0 --ch-index 0 --ch-set uplink_enabled true
+# meshtastic --port /dev/ttyUSB0 --ch-index 0 --ch-set downlink_enabled true
+# meshtastic --port /dev/ttyUSB0 --ch-index 1 --ch-set name "IceMesh"
+# meshtastic --port /dev/ttyUSB0 --ch-index 1 --ch-set psk "<CHANNEL_PSK>"
+# meshtastic --port /dev/ttyUSB0 --ch-index 1 --ch-enable
+# meshtastic --port /dev/ttyUSB0 --ch-index 1 --ch-set uplink_enabled true
+# meshtastic --port /dev/ttyUSB0 --ch-index 1 --ch-set downlink_enabled true
+# meshtastic --port /dev/ttyUSB0 --ch-index 2 --ch-set name "THW-OMUO"
+# meshtastic --port /dev/ttyUSB0 --ch-index 2 --ch-set psk "AQ=="
+# meshtastic --port /dev/ttyUSB0 --ch-index 2 --ch-enable
+# meshtastic --port /dev/ttyUSB0 --ch-index 2 --ch-set uplink_enabled true
+# meshtastic --port /dev/ttyUSB0 --ch-index 2 --ch-set downlink_enabled true

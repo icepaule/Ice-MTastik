@@ -1,0 +1,76 @@
+# =============================================================================
+# Ice-MTastik .gitignore
+# =============================================================================
+
+# Secrets & Credentials
+.env
+.env.*
+secrets.yaml
+secrets.yml
+*.secret
+*.key
+*.pem
+*.crt
+credentials.json
+credentials.yaml
+
+# WiFi / MQTT Passwords
+wifi_config.yaml
+mqtt_config.yaml
+
+# Meshtastic device configs with real credentials
+configs/meshtastic-gateway.yaml
+configs/meshtastic-repeater.yaml
+configs/meshtastic-client.yaml
+!configs/*.example.yaml
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+*.egg
+.eggs/
+venv/
+.venv/
+env/
+.Python
+
+# IDE / Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.settings/
+
+# OS
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+
+# Logs
+*.log
+logs/
+
+# Temporary files
+*.tmp
+*.bak
+*.orig
+tmp/
+temp/
+
+# Home Assistant local test
+.storage/
+home-assistant_v2.db
+home-assistant_v2.db-shm
+home-assistant_v2.db-wal

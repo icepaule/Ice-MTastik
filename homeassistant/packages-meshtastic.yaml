@@ -1,0 +1,544 @@
+# =============================================================================
+# Meshtastic MQTT Integration Package
+# =============================================================================
+# Pure MQTT sensor integration for Meshtastic mesh network
+# Devices publish JSON via MQTT Gateway (T-Beam SX1276)
+#
+# Topic structure: msh/2/json/<channel>/<gwNodeId>
+# All messages come through the GW, filtered by value_json.from
+#
+# Node IDs:
+#   T-Beam SX1276 (GW):  !1c5079a0 / 475036064
+#   T-Beam Supreme:       !435a5594 / 1129993620
+#   T-Deck Plus:          !4ed377c8 / 1322481608
+# =============================================================================
+
+# -----------------------------------------------------------------------------
+# Input Helpers
+# -----------------------------------------------------------------------------
+input_text:
+  meshtastic_message:
+    name: "Meshtastic Nachricht"
+    initial: ""
+    max: 228
+    icon: mdi:message-text-outline
+
+input_select:
+  meshtastic_channel:
+    name: "Meshtastic Kanal"
+    options:
+      - "LongFast"
+      - "IceMesh"
+      - "THW-OMUO"
+    initial: "IceMesh"
+    icon: mdi:radio-tower
+
+# -----------------------------------------------------------------------------
+# MQTT Sensors
+# -----------------------------------------------------------------------------
+mqtt:
+  sensor:
+    # =========================================================================
+    # T-Beam SX1276 Gateway (!1c5079a0 / 475036064)
+    # =========================================================================
+    - name: "Mesh GW Battery"
+      unique_id: meshtastic_gw_battery
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!1c5079a0'
+           and value_json.payload.battery_level is defined %}
+          {{ value_json.payload.battery_level }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "%"
+      device_class: battery
+      state_class: measurement
+      icon: mdi:battery
+
+    - name: "Mesh GW Voltage"
+      unique_id: meshtastic_gw_voltage
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!1c5079a0'
+           and value_json.payload.voltage is defined %}
+          {{ value_json.payload.voltage | round(2) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "V"
+      device_class: voltage
+      state_class: measurement
+
+    - name: "Mesh GW Channel Util"
+      unique_id: meshtastic_gw_channel_util
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!1c5079a0'
+           and value_json.payload.channel_utilization is defined %}
+          {{ value_json.payload.channel_utilization | round(1) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "%"
+      state_class: measurement
+      icon: mdi:signal
+
+    - name: "Mesh GW Air Util TX"
+      unique_id: meshtastic_gw_air_util_tx
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!1c5079a0'
+           and value_json.payload.air_util_tx is defined %}
+          {{ value_json.payload.air_util_tx | round(1) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "%"
+      state_class: measurement
+      icon: mdi:broadcast
+
+    - name: "Mesh GW Uptime"
+      unique_id: meshtastic_gw_uptime
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!1c5079a0'
+           and value_json.payload.uptime_seconds is defined %}
+          {{ value_json.payload.uptime_seconds }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "s"
+      device_class: duration
+      state_class: total_increasing
+      icon: mdi:clock-outline
+
+    # =========================================================================
+    # T-Beam Supreme (!435a5594 / 1129993620)
+    # =========================================================================
+    - name: "Mesh Supreme Battery"
+      unique_id: meshtastic_supreme_battery
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!435a5594'
+           and value_json.payload.battery_level is defined %}
+          {{ value_json.payload.battery_level }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "%"
+      device_class: battery
+      state_class: measurement
+      icon: mdi:battery
+
+    - name: "Mesh Supreme Voltage"
+      unique_id: meshtastic_supreme_voltage
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!435a5594'
+           and value_json.payload.voltage is defined %}
+          {{ value_json.payload.voltage | round(2) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "V"
+      device_class: voltage
+      state_class: measurement
+
+    - name: "Mesh Supreme Channel Util"
+      unique_id: meshtastic_supreme_channel_util
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!435a5594'
+           and value_json.payload.channel_utilization is defined %}
+          {{ value_json.payload.channel_utilization | round(1) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "%"
+      state_class: measurement
+      icon: mdi:signal
+
+    - name: "Mesh Supreme Air Util TX"
+      unique_id: meshtastic_supreme_air_util_tx
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!435a5594'
+           and value_json.payload.air_util_tx is defined %}
+          {{ value_json.payload.air_util_tx | round(1) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "%"
+      state_class: measurement
+      icon: mdi:broadcast
+
+    - name: "Mesh Supreme Uptime"
+      unique_id: meshtastic_supreme_uptime
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!435a5594'
+           and value_json.payload.uptime_seconds is defined %}
+          {{ value_json.payload.uptime_seconds }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "s"
+      device_class: duration
+      state_class: total_increasing
+      icon: mdi:clock-outline
+
+    # =========================================================================
+    # T-Deck Plus (!4ed377c8 / 1322481608)
+    # =========================================================================
+    - name: "Mesh Deck Battery"
+      unique_id: meshtastic_deck_battery
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!4ed377c8'
+           and value_json.payload.battery_level is defined %}
+          {{ value_json.payload.battery_level }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "%"
+      device_class: battery
+      state_class: measurement
+      icon: mdi:battery
+
+    - name: "Mesh Deck Voltage"
+      unique_id: meshtastic_deck_voltage
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!4ed377c8'
+           and value_json.payload.voltage is defined %}
+          {{ value_json.payload.voltage | round(2) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "V"
+      device_class: voltage
+      state_class: measurement
+
+    - name: "Mesh Deck Channel Util"
+      unique_id: meshtastic_deck_channel_util
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!4ed377c8'
+           and value_json.payload.channel_utilization is defined %}
+          {{ value_json.payload.channel_utilization | round(1) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "%"
+      state_class: measurement
+      icon: mdi:signal
+
+    - name: "Mesh Deck Air Util TX"
+      unique_id: meshtastic_deck_air_util_tx
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!4ed377c8'
+           and value_json.payload.air_util_tx is defined %}
+          {{ value_json.payload.air_util_tx | round(1) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "%"
+      state_class: measurement
+      icon: mdi:broadcast
+
+    - name: "Mesh Deck Uptime"
+      unique_id: meshtastic_deck_uptime
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'telemetry' and value_json.sender == '!4ed377c8'
+           and value_json.payload.uptime_seconds is defined %}
+          {{ value_json.payload.uptime_seconds }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "s"
+      device_class: duration
+      state_class: total_increasing
+      icon: mdi:clock-outline
+
+    # =========================================================================
+    # Letzte Nachricht (alle Channels)
+    # =========================================================================
+    - name: "Mesh Letzte Nachricht"
+      unique_id: meshtastic_last_message
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'text' and value_json.payload.text is defined %}
+          {{ value_json.payload.text[:255] }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:message-text
+
+    - name: "Mesh Letzte Nachricht Sender"
+      unique_id: meshtastic_last_message_sender
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'text' %}
+          {{ value_json.sender }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:account
+
+    - name: "Mesh Letzte Nachricht Kanal"
+      unique_id: meshtastic_last_message_channel
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'text' %}
+          {% set channels = {0: 'LongFast', 1: 'IceMesh', 2: 'THW-OMUO'} %}
+          {{ channels.get(value_json.channel, 'Kanal ' ~ value_json.channel) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:radio-tower
+
+    - name: "Mesh Letzte Nachricht Zeit"
+      unique_id: meshtastic_last_message_time
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'text' %}
+          {{ value_json.timestamp | int | timestamp_local }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:clock
+
+    # =========================================================================
+    # Position Sensoren
+    # =========================================================================
+    - name: "Mesh GW Latitude"
+      unique_id: meshtastic_gw_latitude
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'position' and value_json.sender == '!1c5079a0'
+           and value_json.payload.latitude_i is defined %}
+          {{ (value_json.payload.latitude_i / 10000000) | round(6) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:crosshairs-gps
+
+    - name: "Mesh GW Longitude"
+      unique_id: meshtastic_gw_longitude
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'position' and value_json.sender == '!1c5079a0'
+           and value_json.payload.longitude_i is defined %}
+          {{ (value_json.payload.longitude_i / 10000000) | round(6) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:crosshairs-gps
+
+    - name: "Mesh GW Altitude"
+      unique_id: meshtastic_gw_altitude
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'position' and value_json.sender == '!1c5079a0'
+           and value_json.payload.altitude is defined %}
+          {{ value_json.payload.altitude }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "m"
+      icon: mdi:altimeter
+
+    - name: "Mesh Deck Latitude"
+      unique_id: meshtastic_deck_latitude
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'position' and value_json.sender == '!4ed377c8'
+           and value_json.payload.latitude_i is defined %}
+          {{ (value_json.payload.latitude_i / 10000000) | round(6) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:crosshairs-gps
+
+    - name: "Mesh Deck Longitude"
+      unique_id: meshtastic_deck_longitude
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'position' and value_json.sender == '!4ed377c8'
+           and value_json.payload.longitude_i is defined %}
+          {{ (value_json.payload.longitude_i / 10000000) | round(6) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:crosshairs-gps
+
+    - name: "Mesh Supreme Latitude"
+      unique_id: meshtastic_supreme_latitude
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'position' and value_json.sender == '!435a5594'
+           and value_json.payload.latitude_i is defined %}
+          {{ (value_json.payload.latitude_i / 10000000) | round(6) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:crosshairs-gps
+
+    - name: "Mesh Supreme Longitude"
+      unique_id: meshtastic_supreme_longitude
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.type == 'position' and value_json.sender == '!435a5594'
+           and value_json.payload.longitude_i is defined %}
+          {{ (value_json.payload.longitude_i / 10000000) | round(6) }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      icon: mdi:crosshairs-gps
+
+    # =========================================================================
+    # RSSI / SNR (letzte empfangene Werte pro Geraet)
+    # =========================================================================
+    - name: "Mesh Supreme RSSI"
+      unique_id: meshtastic_supreme_rssi
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.sender == '!435a5594' and value_json.rssi is defined %}
+          {{ value_json.rssi }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "dBm"
+      device_class: signal_strength
+      state_class: measurement
+      icon: mdi:signal-variant
+
+    - name: "Mesh Supreme SNR"
+      unique_id: meshtastic_supreme_snr
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.sender == '!435a5594' and value_json.snr is defined %}
+          {{ value_json.snr }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "dB"
+      state_class: measurement
+      icon: mdi:signal
+
+    - name: "Mesh Deck RSSI"
+      unique_id: meshtastic_deck_rssi
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.sender == '!4ed377c8' and value_json.rssi is defined %}
+          {{ value_json.rssi }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "dBm"
+      device_class: signal_strength
+      state_class: measurement
+      icon: mdi:signal-variant
+
+    - name: "Mesh Deck SNR"
+      unique_id: meshtastic_deck_snr
+      state_topic: "msh/2/json/+/!1c5079a0"
+      value_template: >-
+        {% if value_json.sender == '!4ed377c8' and value_json.snr is defined %}
+          {{ value_json.snr }}
+        {% else %}
+          {{ this.state }}
+        {% endif %}
+      unit_of_measurement: "dB"
+      state_class: measurement
+      icon: mdi:signal
+
+# -----------------------------------------------------------------------------
+# Template Sensors
+# -----------------------------------------------------------------------------
+template:
+  - sensor:
+      - name: "Mesh GW Uptime Text"
+        unique_id: meshtastic_gw_uptime_text
+        state: >-
+          {% set s = states('sensor.mesh_gw_uptime') | int(0) %}
+          {% set d = (s / 86400) | int %}
+          {% set h = ((s % 86400) / 3600) | int %}
+          {% set m = ((s % 3600) / 60) | int %}
+          {% if d > 0 %}{{ d }}d {{ h }}h {{ m }}m
+          {% elif h > 0 %}{{ h }}h {{ m }}m
+          {% else %}{{ m }}m{% endif %}
+        icon: mdi:clock-outline
+
+      - name: "Mesh Supreme Uptime Text"
+        unique_id: meshtastic_supreme_uptime_text
+        state: >-
+          {% set s = states('sensor.mesh_supreme_uptime') | int(0) %}
+          {% set d = (s / 86400) | int %}
+          {% set h = ((s % 86400) / 3600) | int %}
+          {% set m = ((s % 3600) / 60) | int %}
+          {% if d > 0 %}{{ d }}d {{ h }}h {{ m }}m
+          {% elif h > 0 %}{{ h }}h {{ m }}m
+          {% else %}{{ m }}m{% endif %}
+        icon: mdi:clock-outline
+
+      - name: "Mesh Deck Uptime Text"
+        unique_id: meshtastic_deck_uptime_text
+        state: >-
+          {% set s = states('sensor.mesh_deck_uptime') | int(0) %}
+          {% set d = (s / 86400) | int %}
+          {% set h = ((s % 86400) / 3600) | int %}
+          {% set m = ((s % 3600) / 60) | int %}
+          {% if d > 0 %}{{ d }}d {{ h }}h {{ m }}m
+          {% elif h > 0 %}{{ h }}h {{ m }}m
+          {% else %}{{ m }}m{% endif %}
+        icon: mdi:clock-outline
+
+      - name: "Mesh Aktive Nodes"
+        unique_id: meshtastic_active_nodes
+        state: >-
+          {% set gw = states('sensor.mesh_gw_battery') not in ['unknown', 'unavailable'] %}
+          {% set sup = states('sensor.mesh_supreme_battery') not in ['unknown', 'unavailable'] %}
+          {% set deck = states('sensor.mesh_deck_battery') not in ['unknown', 'unavailable'] %}
+          {{ [gw, sup, deck] | select('true') | list | count }}/3
+        icon: mdi:radio-tower
+
+# -----------------------------------------------------------------------------
+# Script: Nachricht senden
+# -----------------------------------------------------------------------------
+script:
+  meshtastic_send:
+    alias: "Meshtastic Nachricht senden"
+    description: "Sendet eine Textnachricht ueber das Meshtastic Mesh-Netzwerk"
+    icon: mdi:send
+    sequence:
+      - variables:
+          channel_map:
+            LongFast: "LongFast"
+            IceMesh: "IceMesh"
+            THW-OMUO: "THW-OMUO"
+          channel_index_map:
+            LongFast: 0
+            IceMesh: 1
+            THW-OMUO: 2
+          selected_channel: "{{ states('input_select.meshtastic_channel') }}"
+          message_text: "{{ states('input_text.meshtastic_message') }}"
+      - condition: template
+        value_template: "{{ message_text | length > 0 }}"
+      - action: mqtt.publish
+        data:
+          topic: "msh/2/json/{{ channel_map[selected_channel] }}/!1c5079a0"
+          payload: >-
+            {
+              "sender": "!1c5079a0",
+              "type": "sendtext",
+              "payload": "{{ message_text }}"
+            }
+      - action: input_text.set_value
+        target:
+          entity_id: input_text.meshtastic_message
+        data:
+          value: ""
